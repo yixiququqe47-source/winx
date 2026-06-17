@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>✨ Winx Club — Clothes & Shopping Board</title>
+
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Caveat:wght@600;700&family=Patrick+Hand&family=Permanent+Marker&family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --pink:#FF8FC2; --hotpink:#FF4FA3; --magenta:#E81F76; --rose:#FF6FA5;
+    --yellow:#FFE36E; --gold:#FFC23D; --green:#9EE6B4; --mint:#CFF3D2;
+    --lilac:#C9A7FF; --purple:#7B2FF7; --sky:#9CD7FF; --teal:#1FC8C8;
+    --cream:#FFFDF8; --ink:#5A3D6B;
+    --script:'Pacifico', cursive; --hand:'Caveat', cursive;
+    --hand2:'Patrick Hand', cursive; --marker:'Permanent Marker', cursive;
+    --round:'Fredoka','Comic Sans MS',sans-serif;
+  }
+  *{ box-sizing:border-box; -webkit-user-select:none; user-select:none; }
+  html,body{ margin:0; padding:0; background:#f4f5f7;
+    background-image:radial-gradient(rgba(0,0,0,.05) 1px, transparent 1px);
+    background-size:30px 30px; font-family:var(--hand2); color:var(--ink); }
+
+  .boardname{ font-family:var(--round); font-size:26px; color:#7a7a85;
+    margin:26px 0 6px 60px; }
+
+  /* the framed rainbow board (free-form canvas) */
+  .frame{
+    position:relative; width:1680px; height:1040px; margin:0 auto 60px;
+    border:14px solid #fff; border-radius:30px;
+    box-shadow:0 30px 70px rgba(0,0,0,.16);
+    background:
+      radial-gradient(ellipse 60% 45% at 50% 0%,  #FFB8DE 0%, transparent 60%),
+      radial-gradient(circle at 6% 32%,  #D6F5DA 0%, transparent 42%),
+      radial-gradient(circle at 95% 38%, #C2EFD9 0%, transparent 44%),
+      radial-gradient(circle at 78% 78%, #CFE8FF 0%, transparent 46%),
+      radial-gradient(ellipse 70% 40% at 50% 100%, #FFE6AE 0%, transparent 60%),
+      linear-gradient(180deg,#FCD9EC 0%,#F7ECD0 100%);
+  }
+
+  /* ---------- WINX logo (stylized; swap with real PNG easily) ---------- */
+  .logo{ position:absolute; text-align:center; transform:rotate(-3deg); }
+  .logo .w{
+    font-family:var(--script); font-size:118px; line-height:.9; font-style:italic;
+    background:linear-gradient(180deg,#FF4FA3 0%,#B01060 60%,#7A0A45 100%);
+    -webkit-background-clip:text; background-clip:text; color:transparent;
+    -webkit-text-stroke:3px #fff;
+    filter:drop-shadow(0 6px 0 rgba(176,16,96,.45)) drop-shadow(0 10px 14px rgba(0,0,0,.2));
+    letter-spacing:-4px;
+  }
+  .logo .c{ font-family:var(--round); font-weight:700; letter-spacing:14px;
+    font-size:24px; color:#fff; margin-top:-14px;
+    text-shadow:0 2px 4px rgba(176,16,96,.6); }
+
+  /* ---------- generic drag ---------- */
+  .drag{ cursor:grab; touch-action:none; transition:box-shadow .15s; }
+  .drag:active{ cursor:grabbing; }
+  .grabbing{ filter:drop-shadow(0 18px 26px rgba(123,47,247,.4)); z-index:999; }
+
+  /* ---------- cut-out fairy stickers ---------- */
+  .fairy{ position:absolute; width:140px; text-align:center;
+    filter:drop-shadow(0 0 3px #fff) drop-shadow(0 0 3px #fff)
+           drop-shadow(0 12px 12px rgba(90,61,107,.35)); }
+  .fairy .face{ font-size:92px; line-height:1; }
+  .fairy .name{ font-family:var(--marker); font-size:20px; color:#fff;
+    text-shadow:-2px -2px 0 var(--c),2px -2px 0 var(--c),-2px 2px 0 var(--c),
+                2px 2px 0 var(--c),0 4px 5px rgba(0,0,0,.3); }
+
+  /* ---------- speech bubbles with tails ---------- */
+  .bubble{ position:absolute; max-width:250px; padding:14px 18px; background:#fff;
+    border:3px solid var(--hotpink); border-radius:24px; font-family:var(--hand);
+    font-weight:700; font-size:23px; line-height:1.12; color:var(--ink);
+    box-shadow:0 9px 18px rgba(255,79,163,.22); }
+  .bubble::after,.bubble::before{ content:""; position:absolute; }
+  .bubble.bl::after{ left:30px; bottom:-20px; border-width:20px 18px 0 0; border-style:solid;
+    border-color:#fff transparent transparent transparent; }
+  .bubble.bl::before{ left:28px; bottom:-26px; border-width:24px 22px 0 0; border-style:solid;
+    border-color:var(--hotpink) transparent transparent transparent; }
+  .bubble.br::after{ right:30px; bottom:-20px; border-width:20px 0 0 18px; border-style:solid;
+    border-color:#fff transparent transparent transparent; }
+  .bubble.br::before{ right:28px; bottom:-26px; border-width:24px 0 0 22px; border-style:solid;
+    border-color:var(--hotpink) transparent transparent transparent; }
+  .bubble.bdl{ border-color:var(--purple); box-shadow:0 9px 18px rgba(123,47,247,.22); }
+  .bubble.bdl.bl::before,.bubble.bdl.br::before{ border-top-color:var(--purple); }
+
+  /* ---------- hand-drawn titles ---------- */
+  .t-script{ position:absolute; font-family:var(--script); color:var(--hotpink);
+    text-shadow:2px 3px 0 #fff,4px 6px 0 rgba(255,143,194,.5); pointer-events:none; }
+  .t-hand{ position:absolute; font-family:var(--marker); color:var(--purple);
+    pointer-events:none; }
+  .t-cv{ position:absolute; font-family:var(--hand); font-weight:700; color:var(--magenta);
+    font-size:30px; pointer-events:none; }
+
+  /* ---------- Clothes vocab panel ---------- */
+  .panel{ position:absolute; background:rgba(255,255,255,.62); border:3px solid #fff;
+    border-radius:26px; box-shadow:0 12px 26px rgba(232,31,118,.18); padding:16px; }
+  .tiles{ display:grid; grid-template-columns:repeat(5,1fr); gap:10px; }
+  .tile{ width:62px; height:62px; border-radius:14px; background:#fff;
+    display:flex; align-items:center; justify-content:center; font-size:38px;
+    box-shadow:0 4px 8px rgba(0,0,0,.12); }
+  .arrow{ position:absolute; right:-22px; top:50%; transform:translateY(-50%);
+    width:46px; height:46px; border-radius:50%; background:#fff; color:var(--hotpink);
+    font-size:28px; display:flex; align-items:center; justify-content:center;
+    box-shadow:0 6px 12px rgba(0,0,0,.18); }
+
+  /* word chips (draggable) */
+  .chip{ position:absolute; padding:6px 16px; border-radius:14px; background:#fff;
+    font-family:var(--round); font-weight:600; font-size:20px; color:var(--magenta);
+    border:2px solid var(--pink); box-shadow:0 4px 8px rgba(0,0,0,.12); white-space:nowrap; }
+
+  /* ---------- Video card ---------- */
+  .vcard{ position:absolute; width:236px; background:#fff; border-radius:14px;
+    overflow:hidden; box-shadow:0 14px 26px rgba(0,0,0,.22); }
+  .vcard .thumb{ height:140px; position:relative; font-size:72px;
+    display:flex; align-items:center; justify-content:center;
+    background:radial-gradient(circle at 50% 40%,#7B5BD6,#2A1452); }
+  .vcard .play{ position:absolute; width:54px; height:54px; border-radius:50%;
+    background:rgba(255,255,255,.92); display:flex; align-items:center; justify-content:center;
+    color:#E81F76; font-size:24px; box-shadow:0 4px 10px rgba(0,0,0,.3); }
+  .vcard .meta{ padding:10px 12px; }
+  .vcard .meta b{ font-family:var(--round); font-size:18px; color:#222; }
+  .vcard .meta small{ display:block; font-family:var(--round); font-size:13px; color:#888;
+    margin-top:3px; }
+
+  /* ---------- shopping hangers ---------- */
+  .hanger{ position:absolute; width:92px; text-align:center; padding-top:30px; }
+  .hanger::before{ content:""; position:absolute; top:6px; left:50%; width:16px; height:16px;
+    border:3px solid #a98; border-radius:50%;
+    border-color:#a98 transparent transparent transparent;
+    transform:translateX(-50%) rotate(45deg); }
+  .hanger::after{ content:""; position:absolute; top:22px; left:14px; right:14px;
+    border-top:3px solid #a98; }
+  .hanger .g{ font-size:60px; line-height:1;
+    filter:drop-shadow(0 6px 8px rgba(0,0,0,.18)); }
+  .ptag{ position:absolute; font-family:var(--round); font-weight:700; font-size:15px;
+    color:#fff; background:var(--hotpink); padding:3px 9px; border-radius:9px;
+    transform:rotate(-8deg); box-shadow:0 3px 6px rgba(0,0,0,.2); }
+
+  /* ---------- speaking stage ---------- */
+  .stage{ position:absolute; width:430px; height:88px; border-radius:50%;
+    background:radial-gradient(ellipse at 50% 30%,#FFB6D5,#FF6FA5);
+    box-shadow:0 18px 30px rgba(255,79,163,.35), inset 0 -10px 0 rgba(176,16,96,.25);
+    border:5px solid #fff; }
+
+  /* ---------- little stickers ---------- */
+  .sticker{ position:absolute; font-size:46px; filter:drop-shadow(0 6px 8px rgba(0,0,0,.2)); }
+  .dice{ position:absolute; width:52px; height:52px; border-radius:12px; background:#2f7df6;
+    color:#fff; display:grid; place-items:center; font-size:30px; font-weight:700;
+    border:3px solid #fff; box-shadow:0 6px 12px rgba(0,0,0,.25); }
+  .wbadge{ position:absolute; width:54px; height:54px; border-radius:50%;
+    background:linear-gradient(135deg,#E81F76,#7B2FF7); color:#fff; font-family:var(--script);
+    font-size:30px; display:grid; place-items:center; border:3px solid #fff;
+    box-shadow:0 6px 12px rgba(0,0,0,.25); }
+
+  .hint{ position:fixed; left:16px; bottom:14px; z-index:50; font-family:var(--hand);
+    font-size:22px; color:var(--magenta); background:rgba(255,255,255,.8);
+    padding:7px 16px; border-radius:16px; box-shadow:0 6px 14px rgba(0,0,0,.12); }
+</style>
+</head>
+<body>
+
+<div class="boardname">Winx</div>
+
+<div class="frame" id="board">
+
+  <!-- ===== WINX LOGO ===== -->
+  <div class="logo drag" style="left:610px; top:-6px;">
+    <div class="w">Winx</div><div class="c">C L U B</div>
+  </div>
+  <div class="sticker drag" style="left:560px; top:30px;">✨</div>
+
+  <!-- ===== BLOOM (top-left) ===== -->
+  <div class="bubble bl drag" style="left:70px; top:70px;">Hi, I'm Bloom the fairy! 🔵 I'm so happy today! And how are you?</div>
+  <div class="fairy drag" style="left:60px; top:175px; --c:#3AC6FF;">
+    <div class="face">🧚‍♀️🔥</div><div class="name">BLOOM</div></div>
+  <div class="dice drag" style="left:120px; top:150px;">⚄</div>
+
+  <!-- ===== STELLA ===== -->
+  <div class="bubble bl drag" style="left:150px; top:255px;">Hi, I'm Stella! ✨ I'm the queen of fashion! 👑 Do you like shopping?</div>
+  <div class="fairy drag" style="left:140px; top:360px; --c:#FFB300;">
+    <div class="face">🧚‍♀️☀️</div><div class="name">STELLA</div></div>
+  <div class="dice drag" style="left:260px; top:330px;">⚂</div>
+  <div class="sticker drag" style="left:330px; top:330px;">🎁</div>
+
+  <!-- ===== CLOTHES panel ===== -->
+  <div class="t-script" style="left:430px; top:165px; font-size:46px;">Clothes</div>
+  <div class="panel drag" style="left:300px; top:230px; width:380px;">
+    <div class="tiles">
+      <div class="tile">👗</div><div class="tile">👠</div><div class="tile">👚</div>
+      <div class="tile">🧥</div><div class="tile">👖</div>
+      <div class="tile">👟</div><div class="tile">🩳</div><div class="tile">👕</div>
+      <div class="tile">🧣</div><div class="tile">👜</div>
+    </div>
+    <div class="arrow">›</div>
+  </div>
+  <!-- draggable vocab words -->
+  <div class="chip drag" style="left:312px; top:430px;">skirt</div>
+  <div class="chip drag" style="left:388px; top:430px;">sneakers</div>
+  <div class="chip drag" style="left:495px; top:430px;">shoes</div>
+  <div class="chip drag" style="left:575px; top:430px;">pants</div>
+  <div class="chip drag" style="left:330px; top:472px;">top</div>
+  <div class="chip drag" style="left:392px; top:472px;">t-shirt</div>
+  <div class="chip drag" style="left:480px; top:472px;">jeans</div>
+  <div class="chip drag" style="left:558px; top:472px;">dress</div>
+
+  <!-- ===== FLORA ===== -->
+  <div class="bubble br drag" style="left:700px; top:215px;">Hi, I'm Flora! 🌸 I'd like to invite you to play a fun game with me! 🌿</div>
+  <div class="fairy drag" style="left:720px; top:320px; --c:#FF6FA5;">
+    <div class="face">🧚‍♀️🌸</div><div class="name">FLORA</div></div>
+
+  <!-- ===== VIDEO WATCHING ===== -->
+  <div class="t-script" style="left:1060px; top:295px; font-size:42px; color:var(--magenta);">Video<br>watching</div>
+  <!-- Swap the .thumb emoji / add an <iframe> with your real video here -->
+  <div class="vcard drag" style="left:1230px; top:120px;">
+    <div class="thumb">🧚‍♀️👗<div class="play">▶</div></div>
+    <div class="meta"><b>Winx clothes</b>
+      <small>▶ You will learn the names of clothes · Winx</small></div>
+  </div>
+  <div class="sticker drag" style="left:1560px; top:300px;">⏱️</div>
+
+  <!-- ===== TECNA ===== -->
+  <div class="bubble bdl br drag" style="left:1330px; top:360px;">Hi, I'm Tecna! 💻 Let's choose the best outfit together!</div>
+  <div class="fairy drag" style="left:1430px; top:430px; --c:#7B2FF7;">
+    <div class="face">🧚‍♀️💻</div><div class="name">TECNA</div></div>
+  <div class="sticker drag" style="left:1340px; top:470px; font-size:30px;">🎖️</div>
+  <div class="sticker drag" style="left:1390px; top:500px; font-size:30px;">🏅</div>
+
+  <!-- ===== SHOPPING (bottom-left) ===== -->
+  <div class="t-script" style="left:120px; top:530px; font-size:46px;">Shopping</div>
+  <div class="t-hand" style="left:280px; top:560px; font-size:30px; transform:rotate(-6deg);">↘</div>
+
+  <div class="bubble bl drag" style="left:60px; top:590px;">Hi, I'm Musa! 🎵 Let's go shopping together! I'll give you 💰 <b>€100 / $115</b> 💵</div>
+  <div class="fairy drag" style="left:70px; top:700px; --c:#E0457B;">
+    <div class="face">🧚‍♀️🎵</div><div class="name">MUSA</div></div>
+  <div class="wbadge drag" style="left:210px; top:700px;">W</div>
+
+  <div class="t-cv" style="left:330px; top:560px; transform:rotate(-3deg);">What will Alice choose?</div>
+  <div class="hanger drag" style="left:330px; top:610px;"><div class="g">👗</div>
+    <div class="ptag" style="left:50px; top:64px;">€29</div></div>
+  <div class="hanger drag" style="left:420px; top:610px;"><div class="g">🧥</div>
+    <div class="ptag" style="left:52px; top:64px;">$45</div></div>
+  <div class="hanger drag" style="left:510px; top:610px;"><div class="g">👚</div>
+    <div class="ptag" style="left:48px; top:64px;">€15</div></div>
+  <div class="hanger drag" style="left:600px; top:610px;"><div class="g">👖</div>
+    <div class="ptag" style="left:50px; top:64px;">$32</div></div>
+
+  <!-- ===== SPEAKING (bottom-center) ===== -->
+  <div class="t-script" style="left:560px; top:520px; font-size:46px; color:var(--purple);">Speaking</div>
+  <div class="t-cv" style="left:740px; top:540px;">What are the girls wearing?</div>
+
+  <div class="stage drag" style="left:600px; top:830px;"></div>
+  <div class="fairy drag" style="left:600px; top:700px; --c:#FF6FA5; width:100px;">
+    <div class="face" style="font-size:74px;">🧚‍♀️</div><div class="name" style="font-size:15px;">Stella</div></div>
+  <div class="fairy drag" style="left:690px; top:710px; --c:#FFB300; width:100px;">
+    <div class="face" style="font-size:74px;">🧚‍♀️</div><div class="name" style="font-size:15px;">Flora</div></div>
+  <div class="fairy drag" style="left:780px; top:700px; --c:#3AC6FF; width:100px;">
+    <div class="face" style="font-size:74px;">🧚‍♀️</div><div class="name" style="font-size:15px;">Bloom</div></div>
+  <div class="fairy drag" style="left:870px; top:710px; --c:#E0457B; width:100px;">
+    <div class="face" style="font-size:74px;">🧚‍♀️</div><div class="name" style="font-size:15px;">Musa</div></div>
+
+  <!-- ===== AISHA + dice (bottom-right) ===== -->
+  <div class="fairy drag" style="left:1060px; top:560px; --c:#1FC8C8;">
+    <div class="face">🧚🏽‍♀️🌊</div><div class="name">AISHA</div></div>
+  <div class="dice drag" style="left:1010px; top:640px;">⚅</div>
+
+  <!-- scattered sparkle stickers -->
+  <div class="sticker drag" style="left:980px; top:520px; font-size:30px;">💖</div>
+  <div class="sticker drag" style="left:520px; top:660px; font-size:28px;">✨</div>
+  <div class="sticker drag" style="left:1280px; top:560px; font-size:30px;">⭐</div>
+  <div class="t-script" style="left:1300px; top:740px; font-size:34px; color:var(--gold);
+    text-shadow:2px 3px 0 var(--magenta);">Believix! 🦋</div>
+
+</div>
+
+<div class="hint">✦ tip: drag any fairy, word, hanger, bubble or sticker anywhere!</div>
+
+<script>
+(function(){
+  const board = document.getElementById('board');
+  let z = 50, active = null, ox = 0, oy = 0;
+  document.querySelectorAll('.drag').forEach(el=>{
+    el.addEventListener('pointerdown', e=>{
+      active = el; el.classList.add('grabbing'); el.style.zIndex = ++z;
+      const r = el.getBoundingClientRect();
+      ox = e.clientX - r.left; oy = e.clientY - r.top;
+      el.setPointerCapture(e.pointerId); e.preventDefault();
+    });
+  });
+  document.addEventListener('pointermove', e=>{
+    if(!active) return;
+    const b = board.getBoundingClientRect();
+    active.style.left = (e.clientX - b.left - ox) + 'px';
+    active.style.top  = (e.clientY - b.top  - oy) + 'px';
+    active.style.transform = 'none';
+  });
+  document.addEventListener('pointerup', ()=>{
+    if(active){ active.classList.remove('grabbing'); active = null; }
+  });
+})();
+</script>
+</body>
+</html>
