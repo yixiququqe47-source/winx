@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>✨ Winx Magic Prepositions — Scrapboard (A1)</title>
+
+<!-- Handwriting / marker / cursive fonts -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Pacifico&family=Caveat:wght@500;700&family=Patrick+Hand&family=Gochi+Hand&family=Permanent+Marker&family=Fredoka:wght@500;700&display=swap" rel="stylesheet">
+
+<style>
+  :root{
+    --pink:#FF8FC2;  --hotpink:#FF4FA3;  --magenta:#E81F76;
+    --yellow:#FFE36E; --gold:#FFC23D;    --green:#9EE6B4;
+    --mint:#C8F2D6;   --lilac:#C9A7FF;   --purple:#7B2FF7;
+    --sky:#9CD7FF;    --cream:#FFFDF5;   --ink:#5A3D6B;
+    --script:'Pacifico', cursive;
+    --hand:'Caveat', cursive;
+    --hand2:'Patrick Hand', cursive;
+    --note:'Gochi Hand', cursive;
+    --marker:'Permanent Marker', cursive;
+    --round:'Fredoka', 'Comic Sans MS', sans-serif;
+  }
+  *{ box-sizing:border-box; -webkit-user-select:none; user-select:none; }
+  html,body{ margin:0; padding:0; }
+  body{
+    font-family:var(--hand2);
+    color:var(--ink);
+    min-height:100vh;
+    /* dreamy pastel Y2K gradient sky */
+    background:
+      radial-gradient(circle at 14% 18%, #FFE3F1 0%, transparent 42%),
+      radial-gradient(circle at 86% 14%, #FFF6C6 0%, transparent 40%),
+      radial-gradient(circle at 80% 82%, #D6F5E3 0%, transparent 46%),
+      radial-gradient(circle at 16% 86%, #EADBFF 0%, transparent 46%),
+      linear-gradient(135deg, #FFF1F8 0%, #F4FBFF 100%);
+    background-attachment:fixed;
+    overflow:auto;
+  }
+  /* faint dotted "whiteboard" grid */
+  body::before{
+    content:""; position:fixed; inset:0; z-index:0; pointer-events:none;
+    background-image:radial-gradient(rgba(123,47,247,.10) 1.4px, transparent 1.4px);
+    background-size:34px 34px;
+  }
+
+  /* the free-form board (everything is absolutely placed on it) */
+  .board{ position:relative; width:2040px; height:1560px; margin:0 auto; z-index:1; }
+
+  /* ---------- generic sticker / paper looks ---------- */
+  .tape{
+    position:absolute; width:120px; height:34px;
+    background:rgba(255,225,120,.72);
+    box-shadow:0 1px 4px rgba(0,0,0,.12);
+    border-left:1px dashed rgba(255,255,255,.6);
+    border-right:1px dashed rgba(255,255,255,.6);
+  }
+  .tape.pink{ background:rgba(255,143,194,.6); }
+  .tape.mint{ background:rgba(158,230,180,.6); }
+
+  /* draggable physical objects */
+  .drag{ cursor:grab; touch-action:none; transition:box-shadow .15s, transform .05s; }
+  .drag:active{ cursor:grabbing; }
+  .grabbing{ box-shadow:0 18px 30px rgba(123,47,247,.35) !important; }
+
+  /* word cards = little physical chips */
+  .chip{
+    position:absolute; padding:12px 22px; border-radius:16px;
+    font-family:var(--round); font-weight:700; font-size:26px; color:#fff;
+    background:var(--pink);
+    border:3px solid #fff;
+    box-shadow:0 8px 16px rgba(0,0,0,.18), inset 0 -4px 0 rgba(0,0,0,.12);
+    white-space:nowrap;
+  }
+  .chip.c1{background:var(--sky)}    .chip.c2{background:var(--gold)}
+  .chip.c3{background:var(--green)}  .chip.c4{background:var(--hotpink)}
+  .chip.c5{background:var(--lilac)}  .chip.c6{background:var(--magenta)}
+  .chip.c7{background:var(--purple)} .chip.c8{background:#7FD8E8}
+
+  /* polaroid vocabulary cards */
+  .polaroid{
+    position:absolute; width:230px; background:var(--cream);
+    padding:14px 14px 0; border-radius:6px;
+    box-shadow:0 12px 22px rgba(90,61,107,.22);
+  }
+  .polaroid .pic{
+    height:140px; border-radius:4px; display:flex; align-items:center;
+    justify-content:center; font-size:74px;
+    background:linear-gradient(135deg,#fff,#ffeaf5);
+  }
+  .polaroid .cap{
+    font-family:var(--hand); font-weight:700; font-size:30px;
+    text-align:center; color:var(--magenta); padding:8px 0 14px;
+  }
+  .polaroid .sub{ font-family:var(--hand2); font-size:17px; color:var(--ink);
+    text-align:center; margin-top:-10px; padding-bottom:12px; }
+
+  /* speech bubbles with a tail */
+  .bubble{
+    position:absolute; max-width:300px; padding:18px 22px;
+    background:#fff; border:3px solid var(--hotpink); border-radius:28px;
+    font-family:var(--hand); font-size:26px; font-weight:700; color:var(--ink);
+    box-shadow:0 10px 20px rgba(255,79,163,.22);
+    line-height:1.15;
+  }
+  .bubble::after,.bubble::before{ content:""; position:absolute; }
+  /* tail pointing down-left */
+  .bubble.tl::after{ left:34px; bottom:-22px; border-width:22px 20px 0 0;
+    border-style:solid; border-color:#fff transparent transparent transparent; }
+  .bubble.tl::before{ left:32px; bottom:-28px; border-width:26px 24px 0 0;
+    border-style:solid; border-color:var(--hotpink) transparent transparent transparent; }
+  /* tail pointing down-right */
+  .bubble.tr::after{ right:34px; bottom:-22px; border-width:22px 0 0 20px;
+    border-style:solid; border-color:#fff transparent transparent transparent; }
+  .bubble.tr::before{ right:32px; bottom:-28px; border-width:26px 0 0 24px;
+    border-style:solid; border-color:var(--hotpink) transparent transparent transparent; }
+  .bubble.purple{ border-color:var(--purple); box-shadow:0 10px 20px rgba(123,47,247,.22); }
+  .bubble.purple.tl::before{ border-top-color:var(--purple); }
+  .bubble.purple.tr::before{ border-top-color:var(--purple); }
+
+  /* cut-out fairy stickers (transparent, white sticker edge + glow) */
+  .fairy{
+    position:absolute; width:150px; text-align:center;
+    filter:drop-shadow(0 0 4px #fff) drop-shadow(0 0 4px #fff)
+           drop-shadow(0 10px 12px rgba(90,61,107,.35));
+  }
+  .fairy .face{ font-size:96px; line-height:1; }
+  .fairy .name{
+    font-family:var(--marker); font-size:22px; margin-top:2px;
+    -webkit-text-stroke:0; color:#fff;
+    text-shadow:-2px -2px 0 var(--c), 2px -2px 0 var(--c),
+                -2px 2px 0 var(--c), 2px 2px 0 var(--c), 0 4px 6px rgba(0,0,0,.25);
+  }
+
+  /* hand-drawn section titles */
+  .title-script{
+    position:absolute; font-family:var(--script); color:var(--hotpink);
+    text-shadow:2px 3px 0 #fff, 4px 6px 0 rgba(255,143,194,.45);
+    pointer-events:none;
+  }
+  .label-hand{
+    position:absolute; font-family:var(--marker); color:var(--purple);
+    pointer-events:none; transform:rotate(-4deg);
+  }
+
+  /* the "Magic Box" stage */
+  .magicbox{
+    position:absolute; width:300px; height:230px;
+    background:linear-gradient(160deg,#E5D4FF,#C9A7FF);
+    border:5px solid #fff; border-radius:18px;
+    box-shadow:0 16px 28px rgba(123,47,247,.3),
+               inset 0 -16px 0 rgba(123,47,247,.18);
+    display:flex; align-items:center; justify-content:center; font-size:110px;
+  }
+  .pos-tag{
+    position:absolute; font-family:var(--note); font-size:24px; color:#fff;
+    background:var(--hotpink); padding:6px 16px; border-radius:20px;
+    border:2px dashed #fff; box-shadow:0 6px 12px rgba(0,0,0,.18);
+    pointer-events:none;
+  }
+
+  /* notebook paper for fill-the-gaps */
+  .paper{
+    position:absolute; width:560px; padding:26px 30px;
+    background:repeating-linear-gradient(#fffefb 0 33px, #ffe3ef 33px 35px);
+    border-radius:8px; box-shadow:0 14px 26px rgba(90,61,107,.22);
+    border-left:30px solid rgba(255,79,163,.25);
+  }
+  .paper .line{ font-family:var(--hand); font-size:30px; color:var(--ink);
+    margin:6px 0; }
+  .slot{ display:inline-block; min-width:120px; height:36px; vertical-align:middle;
+    border:3px dashed var(--magenta); border-radius:12px;
+    background:rgba(255,194,61,.18); }
+
+  /* the little drawn speaking stage */
+  .stage{
+    position:absolute; width:520px; height:70px;
+    background:linear-gradient(#FFB6D5,#FF7FB0);
+    border-radius:0 0 18px 18px; border:4px solid #fff; border-top:none;
+    box-shadow:0 14px 24px rgba(255,79,163,.3);
+  }
+  .stage::before{ content:""; position:absolute; top:-26px; left:-4px; right:-4px;
+    height:26px; background:repeating-linear-gradient(90deg,var(--magenta) 0 26px,#fff 26px 52px);
+    border-radius:8px 8px 0 0; }
+
+  /* doodles */
+  .doodle{ position:absolute; pointer-events:none; }
+  .star{ color:var(--gold); font-size:34px; }
+  .heart{ color:var(--hotpink); font-size:28px; }
+  .spark{ color:var(--purple); font-size:26px; }
+
+  .hint{
+    position:fixed; left:16px; bottom:14px; z-index:50;
+    font-family:var(--hand); font-size:24px; color:var(--magenta);
+    background:rgba(255,255,255,.75); padding:8px 18px; border-radius:18px;
+    box-shadow:0 6px 14px rgba(0,0,0,.12);
+  }
+</style>
+</head>
+<body>
+<div class="board" id="board">
+
+  <!-- ===================== TITLE ===================== -->
+  <div class="title-script" style="left:560px; top:18px; font-size:74px;">Winx Magic Prepositions</div>
+  <div class="label-hand" style="left:880px; top:104px; font-size:30px; color:var(--magenta); transform:rotate(3deg);">~ A1 level workshop ~</div>
+  <div class="doodle star" style="left:520px; top:30px; font-size:46px;">✨</div>
+  <div class="doodle star" style="left:1180px; top:40px;">⭐</div>
+  <div class="doodle heart" style="left:1140px; top:96px;">💖</div>
+
+  <!-- ===================== VOCAB POLAROIDS (loose cluster, top-left) ===================== -->
+  <div class="title-script" style="left:70px; top:150px; font-size:48px; color:var(--purple); text-shadow:2px 3px 0 #fff;">my word wall</div>
+
+  <div class="polaroid drag" style="left:60px;  top:230px; transform:rotate(-6deg);">
+    <div class="tape" style="left:80px; top:-16px; transform:rotate(-8deg);"></div>
+    <div class="pic">🏰</div><div class="cap">in</div>
+    <div class="sub">Bloom is <b>in</b> the castle</div>
+  </div>
+  <div class="polaroid drag" style="left:300px; top:270px; transform:rotate(4deg);">
+    <div class="tape pink" style="left:70px; top:-16px; transform:rotate(6deg);"></div>
+    <div class="pic">👑</div><div class="cap">on</div>
+    <div class="sub">The crown is <b>on</b> the table</div>
+  </div>
+  <div class="polaroid drag" style="left:90px;  top:520px; transform:rotate(3deg);">
+    <div class="tape mint" style="left:75px; top:-16px; transform:rotate(-5deg);"></div>
+    <div class="pic">🐰</div><div class="cap">under</div>
+    <div class="sub">Kiko is <b>under</b> the bed</div>
+  </div>
+  <div class="polaroid drag" style="left:330px; top:560px; transform:rotate(-5deg);">
+    <div class="tape" style="left:70px; top:-16px; transform:rotate(7deg);"></div>
+    <div class="pic">🌳</div><div class="cap">behind</div>
+    <div class="sub">Flora is <b>behind</b> the tree</div>
+  </div>
+
+  <!-- ===================== FAIRY STICKERS (scattered) ===================== -->
+  <div class="title-script" style="left:760px; top:170px; font-size:46px; color:var(--magenta);">drag the fairies!</div>
+
+  <div class="fairy drag" style="left:680px;  top:250px; --c:#3AC6FF; transform:rotate(-5deg);">
+    <div class="face">🧚‍♀️🔥</div><div class="name">BLOOM</div></div>
+  <div class="fairy drag" style="left:880px;  top:230px; --c:#FFB300; transform:rotate(4deg);">
+    <div class="face">🧚‍♀️☀️</div><div class="name">STELLA</div></div>
+  <div class="fairy drag" style="left:1080px; top:250px; --c:#FF6FA5; transform:rotate(-3deg);">
+    <div class="face">🧚‍♀️🌸</div><div class="name">FLORA</div></div>
+  <div class="fairy drag" style="left:700px;  top:440px; --c:#E0457B; transform:rotate(5deg);">
+    <div class="face">🧚‍♀️🎵</div><div class="name">MUSA</div></div>
+  <div class="fairy drag" style="left:900px;  top:450px; --c:#7B2FF7; transform:rotate(-4deg);">
+    <div class="face">🧚‍♀️💻</div><div class="name">TECNA</div></div>
+  <div class="fairy drag" style="left:1100px; top:440px; --c:#1FC8C8; transform:rotate(3deg);">
+    <div class="face">🧚‍♀️🌊</div><div class="name">AISHA</div></div>
+
+  <!-- speech bubble pointing to Bloom -->
+  <div class="bubble tl drag" style="left:600px; top:120px;">Hi! I'm Bloom 🔥<br>Where am I? Drag a word!</div>
+
+  <!-- ===================== MAGIC BOX PLAY STAGE (center-right) ===================== -->
+  <div class="title-script" style="left:1340px; top:150px; font-size:44px; color:var(--purple);">the magic box</div>
+  <div class="label-hand" style="left:1360px; top:215px; font-size:24px;">move the fairy in / on / under!</div>
+
+  <div class="magicbox drag" style="left:1430px; top:300px;">📦</div>
+  <div class="pos-tag" style="left:1545px; top:255px;">ON</div>
+  <div class="pos-tag" style="left:1545px; top:560px;">UNDER</div>
+  <div class="pos-tag" style="left:1745px; top:400px;">NEXT TO</div>
+  <div class="pos-tag" style="left:1330px; top:400px; background:var(--purple);">IN FRONT OF</div>
+  <div class="pos-tag" style="left:1545px; top:175px; background:var(--sky); color:var(--ink);">ABOVE ⬆️</div>
+
+  <div class="fairy drag" style="left:1480px; top:160px; --c:#3AC6FF; width:120px;">
+    <div class="face" style="font-size:72px;">🧚‍♀️</div><div class="name" style="font-size:18px;">move me!</div></div>
+
+  <!-- ===================== WORD BANK (draggable chips on a string) ===================== -->
+  <div class="title-script" style="left:120px; top:830px; font-size:46px;">word bank</div>
+  <div class="label-hand" style="left:140px; top:900px; font-size:24px; color:var(--magenta);">drop a word into each gap →</div>
+
+  <div class="chip drag c1" style="left:120px; top:960px;  transform:rotate(-4deg);">in</div>
+  <div class="chip drag c2" style="left:240px; top:1010px; transform:rotate(3deg);">on</div>
+  <div class="chip drag c3" style="left:360px; top:955px;  transform:rotate(-2deg);">under</div>
+  <div class="chip drag c4" style="left:140px; top:1075px; transform:rotate(2deg);">next to</div>
+  <div class="chip drag c5" style="left:330px; top:1075px; transform:rotate(-3deg);">behind</div>
+  <div class="chip drag c6" style="left:300px; top:1145px; transform:rotate(4deg);">between</div>
+  <div class="chip drag c7" style="left:120px; top:1150px; transform:rotate(-3deg);">in front of</div>
+  <div class="chip drag c8" style="left:470px; top:1010px; transform:rotate(5deg);">above</div>
+
+  <!-- ===================== FILL THE GAPS notebook (bottom-center) ===================== -->
+  <div class="title-script" style="left:680px; top:830px; font-size:44px; color:var(--purple);">fill the gaps</div>
+  <div class="paper" style="left:660px; top:910px; transform:rotate(-1deg);">
+    <div class="line">🏰&nbsp; Bloom is <span class="slot"></span> the castle.</div>
+    <div class="line">🐰&nbsp; Kiko is <span class="slot"></span> the bed.</div>
+    <div class="line">👭&nbsp; Stella is <span class="slot"></span> Flora and Musa.</div>
+    <div class="line">👑&nbsp; The crown is <span class="slot"></span> the table.</div>
+    <div class="line">🌳&nbsp; Flora is <span class="slot"></span> the tree.</div>
+  </div>
+
+  <!-- ===================== SPEAKING stage (bottom-right) ===================== -->
+  <div class="title-script" style="left:1430px; top:830px; font-size:46px;">speaking</div>
+  <div class="bubble purple tr drag" style="left:1340px; top:910px;">Where is Stella? ☀️</div>
+  <div class="bubble tl drag" style="left:1660px; top:1010px;">She is <b>next to</b> Bloom!</div>
+
+  <div class="stage" style="left:1380px; top:1170px;"></div>
+  <div class="fairy drag" style="left:1430px; top:1040px; --c:#FFB300; width:120px;">
+    <div class="face" style="font-size:80px;">🧚‍♀️☀️</div><div class="name" style="font-size:18px;">STELLA</div></div>
+  <div class="fairy drag" style="left:1640px; top:1040px; --c:#3AC6FF; width:120px;">
+    <div class="face" style="font-size:80px;">🧚‍♀️🔥</div><div class="name" style="font-size:18px;">BLOOM</div></div>
+
+  <!-- ===================== scattered doodles ===================== -->
+  <div class="doodle spark" style="left:520px; top:520px;">✦</div>
+  <div class="doodle heart" style="left:1260px; top:640px;">💗</div>
+  <div class="doodle star" style="left:1300px; top:760px;">🌟</div>
+  <div class="doodle spark" style="left:60px; top:820px; font-size:40px;">✨</div>
+  <div class="doodle star" style="left:980px; top:780px;">⭐</div>
+  <div class="doodle heart" style="left:640px; top:760px; font-size:36px;">💖</div>
+  <div class="doodle spark" style="left:1900px; top:300px; font-size:40px;">💫</div>
+  <div class="title-script" style="left:1500px; top:1320px; font-size:40px; color:var(--gold); text-shadow:2px 3px 0 var(--magenta);">Believix! 🦋</div>
+
+</div>
+
+<div class="hint">✦ tip: drag any sticker, fairy, word or bubble anywhere on the board!</div>
+
+<script>
+/* Free-form drag-and-drop for every .drag element (pointer-based, works on touch too) */
+(function(){
+  const board = document.getElementById('board');
+  let z = 100, active = null, offX = 0, offY = 0;
+
+  function pos(el){
+    // ensure absolute coords relative to the board
+    const b = board.getBoundingClientRect();
+    const r = el.getBoundingClientRect();
+    el.style.left = (r.left - b.left) + 'px';
+    el.style.top  = (r.top  - b.top ) + 'px';
+  }
+
+  document.querySelectorAll('.drag').forEach(el=>{
+    el.addEventListener('pointerdown', e=>{
+      active = el; el.classList.add('grabbing');
+      el.style.zIndex = ++z;
+      const r = el.getBoundingClientRect();
+      offX = e.clientX - r.left;
+      offY = e.clientY - r.top;
+      el.setPointerCapture(e.pointerId);
+      e.preventDefault();
+    });
+  });
+
+  document.addEventListener('pointermove', e=>{
+    if(!active) return;
+    const b = board.getBoundingClientRect();
+    active.style.left = (e.clientX - b.left - offX) + 'px';
+    active.style.top  = (e.clientY - b.top  - offY) + 'px';
+    // keep any rotation while dragging feels nice — strip transform so left/top rule
+    active.style.transform = active.style.transform.replace(/translate[^)]*\)/,'');
+  });
+
+  document.addEventListener('pointerup', ()=>{
+    if(active){ active.classList.remove('grabbing'); active = null; }
+  });
+})();
+</script>
+</body>
+</html>
